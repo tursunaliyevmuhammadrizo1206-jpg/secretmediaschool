@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return firestore.get(/databases/ai-studio-27616bd0-712c-4395-81e4-4318c08a33ea/documents/users/$(request.auth.uid));
+    }
+
+    function isStaff() {
+      return isSignedIn() && userDoc() != null && (userDoc().data.role == 'direktor' || userDoc().data.role == 'oqituvchi');
+    }
+
+    function isDirector() {
+      return isSignedIn() && userDoc() != null && userDoc().data.role == 'direktor';
+    }
+
+    function isAllowedMedia() {
+      return request.resource.size <= 25 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/.*')
+          || request.resource.contentType.matches('video/.*')
+        );
+    }
+
+    // Announcements media: everyone can read, only director and teachers can write
+    match /announcements/{authorUid}/{fileName} {
+      allow read: if true;
+      allow create, update: if isStaff() && request.auth.uid == authorUid && isAllowedMedia();
+      allow delete: if isStaff() && (request.auth.uid == authorUid || isDirector());
+    }
+  }
+}

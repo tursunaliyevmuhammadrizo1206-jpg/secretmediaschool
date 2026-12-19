@@ -1,0 +1,6 @@
+{
+  "name": "SecretMediaSchool",
+  "description": "Yangi Yil dizaynidagi zamonaviy maktab boshqaruv va o'quv portali: jurnal, uyga vazifa, alohida dars jadvali, davomat statistikasi va e'lonlar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
